@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kampus Task Manager &amp; Pengumpulan Tugas</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Container Notifikasi Layar -->
+  <div id="toast-container"></div>
+
+  <!-- Modal Konfirmasi Hapus Akun -->
+  <div id="delete-modal" class="modal-overlay hidden">
+    <div class="modal-box">
+      <h3>⚠️ Konfirmasi Hapus Akun</h3>
+      <p id="delete-modal-text">Apakah Anda yakin ingin menghapus akun ini?</p>
+      <label class="checkbox-label">
+        <input type="checkbox" id="delete-related-data" checked>
+        <span>Hapus juga riwayat tugas / pengumpulan terkait akun ini</span>
+      </label>
+      <div class="modal-actions">
+        <button type="button" id="btn-cancel-delete" class="btn-secondary">Batal</button>
+        <button type="button" id="btn-confirm-delete" class="btn-danger">Ya, Hapus Akun</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <h2>🎓 Kampus Task Manager</h2>
+
+    <!-- ==================== HALAMAN AUTENTIKASI (LOGIN & DAFTAR) ==================== -->
+    <div id="auth-section">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab-btn active" data-auth-tab="login">Login</button>
+        <button type="button" class="auth-tab-btn" data-auth-tab="register">Daftar Akun</button>
+      </div>
+
+      <!-- Form Login -->
+      <form id="login-form" class="auth-form">
+        <div class="input-group">
+          <label for="login-id">NIM (Mahasiswa) / NIDN (Dosen)</label>
+          <input type="text" id="login-id" placeholder="Masukkan NIM atau NIDN" required>
+        </div>
+        <div class="input-group">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" placeholder="Masukkan password" required>
+        </div>
+        <button type="submit">Masuk ke Dashboard</button>
+
+        <div class="demo-box">
+          <p class="demo-title">⚡ Klik Akun Demo untuk Isi Otomatis:</p>
+          <div id="demo-chips" class="demo-chips"></div>
+        </div>
+      </form>
+
+      <!-- Form Daftar Akun -->
+      <form id="register-form" class="auth-form hidden">
+        <div class="input-group">
+          <label for="reg-role">Daftar Sebagai</label>
+          <select id="reg-role" required>
+            <option value="mahasiswa">Mahasiswa</option>
+            <option value="dosen">Dosen</option>
+          </select>
+        </div>
+        <div class="input-group">
+          <label for="reg-name">Nama Lengkap &amp; Gelar (jika ada)</label>
+          <input type="text" id="reg-name" placeholder="Contoh: Andi Pratama" required>
+        </div>
+        <div class="input-group-row">
+          <div class="input-group">
+            <label for="reg-id" id="reg-id-label">NIM</label>
+            <input type="text" id="reg-id" placeholder="Contoh: 15250101" required>
+          </div>
+          <div class="input-group">
+            <label for="reg-prodi">Program Studi</label>
+            <input type="text" id="reg-prodi" placeholder="Contoh: Informatika" required>
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="reg-password">Buat Password</label>
+          <input type="password" id="reg-password" placeholder="Minimal 4 karakter" minlength="4" required>
+        </div>
+        <button type="submit" class="btn-success">Daftar &amp; Masuk</button>
+      </form>
+    </div>
+
+    <!-- ==================== DASHBOARD UTAMA (SETELAH LOGIN) ==================== -->
+    <div id="dashboard-section" class="hidden">
+      <!-- Kartu Profil Pengguna Aktif -->
+      <div class="user-bar">
+        <div class="user-profile-info">
+          <div class="avatar" id="user-avatar">U</div>
+          <div>
+            <div class="user-name-row">
+              <strong id="user-display-name">Nama Pengguna</strong>
+              <span id="user-role-badge" class="role-badge">Mahasiswa</span>
+            </div>
+            <p class="user-meta" id="user-display-meta">NIM: - | Prodi: -</p>
+          </div>
+        </div>
+        <button type="button" id="btn-logout" class="btn-logout">Logout</button>
+      </div>
+
+      <!-- Navigasi Tab Dashboard -->
+      <div class="nav-tabs">
+        <button type="button" class="nav-tab-btn active" data-tab="tasks-tab">📋 Manajemen Tugas</button>
+        <button type="button" class="nav-tab-btn" data-tab="directory-tab">👥 Daftar Dosen &amp; Mahasiswa</button>
+      </div>
+
+      <!-- TAB 1: MANAJEMEN & PENGUMPULAN TUGAS -->
+      <div id="tasks-tab" class="tab-content">
+        <!-- Form Tambah Tugas (Khusus Dosen) -->
+        <div id="dosen-create-task-box" class="card-panel hidden">
+          <h3>➕ Buat Tugas Baru (Khusus Dosen)</h3>
+          <form id="task-form">
+            <div class="input-group">
+              <label for="task-title">Mata Kuliah / Nama Tugas</label>
+              <input type="text" id="task-title" placeholder="Contoh: Pemrograman Web - Tugas 1" required>
+            </div>
+            <div class="input-group">
+              <label for="task-desc">Deskripsi / Instruksi (Opsional)</label>
+              <textarea id="task-desc" rows="2" placeholder="Tuliskan instruksi pengumpulan tugas..."></textarea>
+            </div>
+            <div class="input-group-row">
+              <div class="input-group">
+                <label for="task-date">Tanggal Deadline</label>
+                <input type="date" id="task-date" required>
+              </div>
+              <div class="input-group">
+                <label for="task-time">Jam Deadline</label>
+                <input type="time" id="task-time" required>
+              </div>
+            </div>
+            <button type="submit" id="btn-add">Publikasikan Tugas</button>
+          </form>
+        </div>
+
+        <div class="section-header">
+          <h3>Daftar Tugas Perkuliahan</h3>
+          <span id="task-count-label" class="count-pill">0 Tugas</span>
+        </div>
+        <ul id="task-list"></ul>
+      </div>
+
+      <!-- TAB 2: DAFTAR DOSEN & MAHASISWA -->
+      <div id="directory-tab" class="tab-content hidden">
+        <!-- Ringkasan Statistik -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-num" id="stat-total">0</span>
+            <span class="stat-label">Total Civitas</span>
+          </div>
+          <div class="stat-card dosen">
+            <span class="stat-num" id="stat-dosen">0</span>
+            <span class="stat-label">Dosen</span>
+          </div>
+          <div class="stat-card mahasiswa">
+            <span class="stat-num" id="stat-mahasiswa">0</span>
+            <span class="stat-label">Mahasiswa</span>
+          </div>
+        </div>
+
+        <!-- Form Tambah Civitas Cepat (Khusus Dosen) -->
+        <div id="dosen-add-user-box" class="card-panel hidden">
+          <div class="panel-header-row">
+            <h3>➕ Tambah Mahasiswa / Dosen</h3>
+            <button type="button" id="btn-reset-users" class="btn-outline-sm">Reset Data Default</button>
+          </div>
+          <form id="quick-add-user-form">
+            <div class="input-group-row">
+              <div class="input-group">
+                <label for="quick-role">Peran</label>
+                <select id="quick-role" required>
+                  <option value="mahasiswa">Mahasiswa</option>
+                  <option value="dosen">Dosen</option>
+                </select>
+              </div>
+              <div class="input-group">
+                <label for="quick-id">NIM / NIDN</label>
+                <input type="text" id="quick-id" placeholder="NIM atau NIDN" required>
+              </div>
+            </div>
+            <div class="input-group-row">
+              <div class="input-group">
+                <label for="quick-name">Nama Lengkap</label>
+                <input type="text" id="quick-name" placeholder="Nama lengkap" required>
+              </div>
+              <div class="input-group">
+                <label for="quick-prodi">Program Studi</label>
+                <input type="text" id="quick-prodi" placeholder="Program Studi" required>
+              </div>
+            </div>
+            <div class="input-group">
+              <label for="quick-password">Password Awal</label>
+              <input type="text" id="quick-password" value="1234" required>
+            </div>
+            <button type="submit" class="btn-success">Simpan Data Civitas</button>
+          </form>
+        </div>
+
+        <!-- Pencarian & Filter -->
+        <div class="filter-bar">
+          <input type="text" id="search-user-input" placeholder="🔍 Cari nama, NIM/NIDN, atau prodi...">
+          <select id="filter-role-select">
+            <option value="all">Semua Peran</option>
+            <option value="dosen">Dosen Saja</option>
+            <option value="mahasiswa">Mahasiswa Saja</option>
+          </select>
+        </div>
+
+        <ul id="directory-list"></ul>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
